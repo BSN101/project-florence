@@ -1,0 +1,86 @@
+ID,Enhancement,Severity,Batch,Area,Migration,Owner,Status,Depends on,PR #,Notes
+R-01,Make the two duplicate structure migrations no-ops so a fresh database builds,Blocker,0 Production,Database,Yes (edits applied files: approved Q1),Jamir,To do,,,Prove with a throwaway project built from the repo
+R-27,"Ensure an active ""Other"" misconduct option exists in a fresh database",Minor,0 Production,Discipline,Yes,Jamir,To do,R-01,,Or a documented provisioning step
+R-62,Retire the dev-seed term exception before production,Nit,0 Production,Database,Yes,Jamir,To do,R-01,,
+R-24,Revoke default privileges from anon/authenticated and TRUNCATE on invitation_deliveries,Minor,0 Production,Database,Yes,Jamir,To do,R-01,,
+R-18,Document environments and release; untrack supabase/.temp,Major,0 Production,Docs,No,Jamir,To do,,,
+R-16,Complete the env template and README variable table,Major,0 Production,Docs,No,Jamir,To do,,,SMTP choice split out to R-16a
+R-16a,Choose the production SMTP provider and its variables,Major,0 Production,Docs,No,Jamir,Deferred,R-16,,Q13: not needed yet
+R-15,Replace --linked with --remote in README and architecture,Major,0 Production,Docs,No,Jamir,To do,,,
+R-02,Roster email edits: refuse for activated students; close pending invitation; enforce unique email,Major,1 Security,Students,Yes,Jamir,To do,,,One roster migration with R-21 R-35 R-82
+R-21,Block officers from editing their own name and email in the roster,Minor,1 Security,Students,Yes,Jamir,To do,,,Same migration as R-02
+R-35,Report a changed email for an existing student as an import conflict,Minor,1 Security,Students,Yes,Jamir,To do,,,Same migration as R-02
+R-82,Let officers import their own enrollment row,Minor,1 Security,Students,Yes,Jamir,To do,,,Same migration as R-02
+R-04,Hide Council officer identities from students (names RPC and student projection),Major,1 Security,Discipline,Yes,Jamir,To do,,,Q2: privacy requirement
+R-03,Move semester activation to a service-role RPC; drop DATABASE_URL from the runtime,Major,1 Security,Semesters,Yes,Jamir,To do,,,
+R-80,Allow semester activation only forward,Minor,1 Security,Semesters,Yes,Jamir,To do,,,Same RPC as R-03
+R-22,Limit the Representative attendance read policy to open events,Minor,1 Security,Events,Yes,Jamir,To do,,,
+R-23,Revoke or drop the six unused RPCs,Minor,1 Security,Database,Yes,Jamir,To do,,,
+R-25,Re-pin TimeZone=UTC on every service_role command,Minor,1 Security,Database,Yes,Jamir,To do,,,
+R-10,Allow new events only in the current semester,Major,1 Security,Events,Yes,Jamir,To do,,,One save_event migration with R-26
+R-26,Add a request key to save_event,Minor,1 Security,Events,Yes,Jamir,To do,,,Same migration as R-10
+R-11,Refuse archiving events with pending claims; make the selfie sweep retryable and cover orphan files,Major,1 Security,Events,Yes,Jamir,To do,,,Q7: refuse
+R-78,Record the actor on event archive and fee/fine definition edits,Nit,1 Security,Events,Yes,Jamir,To do,,,Event archive RPC comes with R-11
+R-81,Sign out other sessions after a password change,Minor,1 Security,Auth,No,Israel,To do,,,
+R-06,Show older-semester transfers in the review queue,Major,2 Domain,Finance,No,Reipoh,To do,,,
+R-07,Let Executives add and edit payment account instructions,Major,2 Domain,Finance,No,Reipoh,To do,,,Q12: no snapshot
+R-08,Show zero-credit service completions to students and coordinators,Major,2 Domain,Services,No,Andrei,To do,,,
+R-09,Let issuers end their own open past-semester sessions,Major,2 Domain,Services,No,Andrei,To do,,,
+R-05,Print the recorded misconduct description in reports,Major,2 Domain,Discipline,No,Andrei,To do,,,
+R-29,Block archived students on every recipient route,Minor,2 Domain,Discipline,Yes,Jamir,To do,,,Q5: block
+R-30,Keep a corrected payment's original submitted time,Minor,2 Domain,Finance,Yes,Jamir,To do,,,
+R-31,Show a stable receipt number on transfers,Minor,2 Domain,Finance,No,Reipoh,To do,,,
+R-34,Apply a roster import to the previewed semester only,Minor,2 Domain,Students,Yes,Jamir,To do,,,
+R-37,Page service and discipline list reads past the row cap,Minor,2 Domain,Services,No,Andrei,To do,,,
+R-38,Add the missing revalidatePath calls,Minor,2 Domain,Frontend,No,Reipoh,To do,,,
+R-32,Gate the Fees & fines pages before reading data,Minor,2 Domain,Finance,No,Reipoh,To do,,,
+R-79,Allow clearance confirmation only in the current semester,Minor,2 Domain,Services,Yes,Jamir,To do,,,Q9: current only
+R-19,Replace raw database errors with safe messages,Minor,3 Hardening,Auth,No,Reipoh,To do,,,
+R-20,Stop the attendance import preview revealing whether a number exists,Minor,3 Hardening,Events,No,Andrei,To do,,,
+R-36,Guard the roster fix-up CSV against formula injection,Minor,3 Hardening,Students,No,Israel,To do,,,
+R-33,Clean up unreferenced transfer-proof uploads,Minor,3 Hardening,Finance,No,Reipoh,To do,R-11,,Can share the sweep from R-11
+R-39,Confirm and add client request keys to invitation actions,Minor,3 Hardening,Students,No,Israel,To do,,,Likely: confirm first
+R-40,Derive the notification list from fresh server data,Minor,3 Hardening,Notifications,No,Israel,To do,,,Likely: confirm first
+R-41,Reset QR station state when the preserved route returns,Minor,3 Hardening,Events,No,Andrei,To do,,,Likely: confirm first
+R-42,Stop computing notification relative time during render,Minor,3 Hardening,Notifications,No,Israel,To do,,,
+R-43,Format fine definition dates in Asia/Manila,Minor,3 Hardening,Finance,No,Reipoh,To do,,,
+R-45,Add branded not-found and global-error pages,Minor,3 Hardening,Frontend,No,Andrei,To do,,,
+R-83,Finalize and polish the selfie consent notice (new version),Minor,3 Hardening,Events,No,Andrei,To do,R-11,,Q8: final; proposed text in the review
+R-12,Add rollback-only permission and integrity check scripts,Major,4 Verification,Tests,No,Jamir,To do,,,Run after batches 1-2 or alongside them
+R-58,Add tests for Council reports,Minor,4 Verification,Tests,No,Reipoh,To do,R-04,,
+R-59,Add services tests,Minor,4 Verification,Tests,No,Andrei,To do,R-08; R-09,,
+R-13,Make buttons and inputs 44 px on phones,Major,5 UI,Frontend,No,Andrei,To do,,,
+R-49,Create a shared status badge,Minor,5 UI,Frontend,No,Israel,To do,,,
+R-14,Replace raw palette colours with tokens; remove dark: variants,Major,5 UI,Frontend,No,Israel,To do,R-49,,Q14: Applied=tertiary; Office=tertiary container; RLE=primary container
+R-48,Share date and peso helpers,Minor,5 UI,Frontend,No,Reipoh,To do,,,
+R-50,Move the shared pager to components/ui,Minor,5 UI,Frontend,No,Andrei,To do,,,
+R-47,Use one semester selection helper,Minor,5 UI,Frontend,No,Israel,To do,,,
+R-44,Add RefreshButton to screens showing others' changes,Minor,5 UI,Frontend,No,Israel,To do,,,
+R-46,Give each page its own browser tab title,Minor,5 UI,Frontend,No,Israel,To do,,,
+R-70,Align spacing type and money figures with DESIGN,Nit,5 UI,Frontend,No,Reipoh,To do,,,
+R-71,Fix landmarks and duplicate page-title ids,Nit,5 UI,Frontend,No,Andrei,To do,,,
+R-75,Add a minimal loading screen for the QR station,Nit,5 UI,Frontend,No,Andrei,To do,,,
+R-17,Fix the DBML header and broken schema links,Major,6 Docs,Docs,No,Jamir,To do,,,
+R-28,Document the command-receipt schema and missing RPCs; fix the diagram,Minor,6 Docs,Docs,No,Jamir,To do,,,
+R-51,Describe PDF reports read state and feedback form as shipped,Minor,6 Docs,Docs,No,Reipoh,To do,,,Q6: approved
+R-52,Update the architecture tree and test conventions,Minor,6 Docs,Docs,No,Andrei,To do,,,
+R-53,Correct stale README statements,Minor,6 Docs,Docs,No,Israel,To do,,,
+R-54,Write the missing user journeys,Minor,6 Docs,Docs,No,Israel,To do,,,
+R-55,Give each rule one owning doc,Minor,6 Docs,Docs,No,Andrei,To do,R-15,,
+R-56,Retire the old task tracker (keep local-only),Minor,6 Docs,Docs,No,Reipoh,To do,,,Q15
+R-57,Fix plan doc status lines; add deferred items here as Post-V1 rows,Minor,6 Docs,Docs,No,Andrei,To do,,,Q15
+R-76,Correct the navigation map entries,Nit,6 Docs,Docs,No,Israel,To do,,,
+R-77,Fix stale doc headers and tokens doc leftovers,Nit,6 Docs,Docs,No,Reipoh,To do,,,
+R-84,Write the team-confirmed rules into the function list,Minor,6 Docs,Docs,No,Reipoh,To do,,,Q10 Q11 Q12 Q16
+R-64,Merge duplicate report download handlers; remove dual-role code,Nit,6 Docs,Discipline,No,Andrei,To do,,,
+R-60,Return a result instead of throwing from semester actions,Nit,Any time,Semesters,No,Israel,To do,,,
+R-61,Validate archivePreviewAction input with zod,Nit,Any time,Auth,No,Israel,To do,,,
+R-63,Use or drop the roster_imports table,Nit,Any time,Database,Maybe,Jamir,To do,,,
+R-65,Keep the original exclusion time when re-saving a participant,Nit,Any time,Services,Yes,Jamir,To do,,,
+R-66,Finance code cleanups,Nit,Any time,Finance,No,Reipoh,To do,,,
+R-67,Rename merit_received to Merit Received,Nit,Any time,Notifications,No,Israel,To do,,,
+R-68,Hide invitation state from instructors in florence_roster,Nit,Any time,Students,Yes,Jamir,To do,,,
+R-69,Show an error when semesters fail to load,Nit,Any time,Semesters,No,Israel,To do,,,
+R-72,Use a ref instead of getElementById for the file picker,Nit,Any time,Frontend,No,Israel,To do,,,
+R-73,Delete dead files,Nit,Any time,Frontend,No,Reipoh,To do,,,
+R-74,Move shadcn to devDependencies,Nit,Any time,Frontend,No,Reipoh,To do,,,
