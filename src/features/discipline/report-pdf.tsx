@@ -1,104 +1,18 @@
 import "server-only";
 
-import { Document, Font, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { Document, Page, Text, View, renderToBuffer } from "@react-pdf/renderer";
 
 import { formatManilaDate } from "@/lib/manila-date";
+import { createReportPdfKit } from "@/server/pdf/report-kit";
 
 import type { DisciplinaryBucket } from "./contracts";
 import type { StudentDisciplinaryReportData } from "./report-contracts";
 
-// Helvetica: the PDF built-in Arial is metric-compatible with (Arial itself cannot be bundled).
-// shortcut: built-in Helvetica covers Latin-1 (incl. ñ, é) only; embed a TTF if names need other scripts.
-// Formal documents do not hyphenate words across lines.
-Font.registerHyphenationCallback((word) => [word]);
-
-const s = StyleSheet.create({
-  page: {
-    fontFamily: "Helvetica",
-    fontSize: 12,
-    color: "#000000",
-    backgroundColor: "#ffffff",
-    paddingTop: 72,
-    paddingBottom: 72,
-    paddingHorizontal: 72,
-  },
-  bold: { fontFamily: "Helvetica-Bold" },
-  italic: { fontFamily: "Helvetica-Oblique" },
-  header: { alignItems: "center", marginBottom: 18 },
-  institution: { fontFamily: "Helvetica-Bold", letterSpacing: 1 },
-  title: { fontFamily: "Helvetica-Bold", fontSize: 14, marginTop: 4 },
-  rule: { borderBottomWidth: 1, borderBottomColor: "#000000", marginBottom: 14 },
-  detailRow: { flexDirection: "row", marginBottom: 3 },
-  detailLabel: { width: 130, fontFamily: "Helvetica-Bold" },
-  detailValue: { flex: 1 },
-  sectionGap: { height: 18 },
-  sectionTitle: { fontFamily: "Helvetica-Bold", marginBottom: 6 },
-  paragraph: { textAlign: "justify" },
-  headRow: { flexDirection: "row", borderTopWidth: 0.75, borderBottomWidth: 0.75, borderColor: "#000000" },
-  row: { flexDirection: "row", borderTopWidth: 0.25, borderColor: "#000000" },
-  lastRow: { borderBottomWidth: 0.75 },
-  cell: { paddingVertical: 3, paddingRight: 6 },
-  empty: { fontFamily: "Helvetica-Oblique" },
-  // On the content, not the page: an inherited lineHeight hides react-pdf page-number text.
-  // Points (1.35 x 12pt), since a unitless lineHeight on a View over-spaces lines.
-  content: { lineHeight: "16pt" },
-  footer: { position: "absolute", bottom: 36, left: 72, right: 72, fontSize: 9 },
-});
-
-type Column<T> = { label: string; width: number | string; value: (row: T) => string };
-
-function Table<T extends { id: string }>({ columns, rows, empty }: {
-  columns: Column<T>[];
-  rows: readonly T[];
-  empty: string;
-}) {
-  if (rows.length === 0) return <Text style={s.empty}>{empty}</Text>;
-  return (
-    <>
-      <View style={s.headRow} fixed wrap={false}>
-        {columns.map((c) => (
-          <Text key={c.label} style={[s.cell, s.bold, { width: c.width }]}>{c.label}</Text>
-        ))}
-      </View>
-      {rows.map((row, i) => (
-        <View
-          key={row.id}
-          style={[s.row, i === 0 ? { borderTopWidth: 0 } : {}, i === rows.length - 1 ? s.lastRow : {}]}
-          wrap={false}
-        >
-          {columns.map((c) => (
-            <Text key={c.label} style={[s.cell, { width: c.width }]}>{c.value(row)}</Text>
-          ))}
-        </View>
-      ))}
-    </>
-  );
-}
+// A4 portrait, 12 pt, 1-inch margins: the formal student report format (T-057).
+const { s, Footer, Header, Detail, Section, Table, SummaryTable } = createReportPdfKit({ fontSize: 12, margin: 72 });
 
 const duty = (bucket: DisciplinaryBucket) => (bucket === "office" ? "Office" : "RLE");
 const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <>
-      {/* The gap is a sibling, not a margin: react-pdf only moves a title with minPresenceAhead
-          to the next page when something precedes it in the same parent. The body gets its own
-          View so a table's repeating header only covers the pages the table is on. */}
-      <View style={s.sectionGap} />
-      <Text style={s.sectionTitle} minPresenceAhead={120}>{title}</Text>
-      <View>{children}</View>
-    </>
-  );
-}
-
-function Detail({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={s.detailRow}>
-      <Text style={s.detailLabel}>{label}</Text>
-      <Text style={s.detailValue}>{value}</Text>
-    </View>
-  );
-}
 
 function DisciplinaryReportDocument({ report }: { report: StudentDisciplinaryReportData }) {
   const { office, rle, merits } = report.cumulativeSummary;
@@ -116,19 +30,9 @@ function DisciplinaryReportDocument({ report }: { report: StudentDisciplinaryRep
   return (
     <Document title={`Student Disciplinary Report — ${report.periodLabel}`} author="Project Florence">
       <Page size="A4" style={s.page}>
-        <Text style={s.footer} fixed>Informational record only. Not a certified document.</Text>
-        <Text
-          style={[s.footer, { textAlign: "right" }]}
-          fixed
-          render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
-        />
+        <Footer />
         <View style={s.content}>
-          <View style={s.header}>
-            <Text style={s.institution}>FACULTY OF NURSING</Text>
-            <Text style={s.title}>Student Disciplinary Report</Text>
-            <Text>{report.periodLabel}</Text>
-          </View>
-          <View style={s.rule} />
+          <Header institution="FACULTY OF NURSING" title="Student Disciplinary Report" period={report.periodLabel} />
 
           <Detail label="Student" value={report.student.fullName} />
           <Detail label="University number" value={report.student.universityId ?? "—"} />
@@ -153,12 +57,18 @@ function DisciplinaryReportDocument({ report }: { report: StudentDisciplinaryRep
           </Section>
 
           <Section title="II. Summary of the Period">
-            <Text style={s.paragraph}>
-              During this period, {days(p.demeritsRecorded)} of demerit {p.demeritsRecorded === 1 ? "was" : "were"} recorded
-              ({p.demeritsActive} active, {p.demeritsWaived} waived), {days(p.meritsAwarded)} of merit{" "}
-              {p.meritsAwarded === 1 ? "was" : "were"} awarded, and {days(p.serviceCreditsEarned)} of service duty{" "}
-              {p.serviceCreditsEarned === 1 ? "was" : "were"} credited.
-            </Text>
+            <SummaryTable
+              rows={[
+                ["Demerits recorded", days(p.demeritsRecorded)],
+                ["Active, Office duty", days(p.officeDemeritsActive)],
+                ["Active, Clinical (RLE) duty", days(p.rleDemeritsActive)],
+                ["Waived", days(p.demeritsWaived)],
+                ["Merits awarded", days(p.meritsAwarded)],
+                ["Merits available, applied, expired", `${p.meritsAvailable}, ${p.meritsApplied}, ${p.meritsExpired}`],
+                ["Service duty credited", days(p.serviceCreditsEarned)],
+                ["Service credits revoked", days(p.serviceCreditsRevoked)],
+              ]}
+            />
           </Section>
 
           <Section title="III. Demerits">
@@ -199,7 +109,7 @@ function DisciplinaryReportDocument({ report }: { report: StudentDisciplinaryRep
                   width: "17%",
                   value: (m) =>
                     m.status === "applied"
-                      ? `Applied${m.applied_bucket ? ` (${m.applied_bucket === "office" ? "Office" : "RLE"})` : ""}`
+                      ? `Applied${m.applied_bucket ? ` (${duty(m.applied_bucket)})` : ""}`
                       : m.status === "expired" ? "Expired" : "Available",
                 },
               ]}
