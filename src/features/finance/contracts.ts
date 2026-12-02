@@ -173,6 +173,12 @@ export type StudentFinancialSummaryDTO = {
   totalNetReceivedAmount: number;
 };
 
+/** Council report totals (FL-046): the shared summary plus gross amounts issued per kind. */
+export type ReportFinancialTotals = StudentFinancialSummaryDTO & {
+  feesAmount: number;
+  finesAmount: number;
+};
+
 /**
  * Complete financial account payload for a student (FL-022 / T-033).
  * Shared across Student fees-and-fines view and Council payments inspection.
