@@ -303,7 +303,6 @@ export async function getStudentDisciplinaryReportForAccess(
       universityId,
     },
     coveredTerms: resolvedPeriod.coveredTerms,
-    availableAcademicYears: resolvedPeriod.availableAcademicYears,
     cumulativeSummary,
     periodSummary,
     demerits,

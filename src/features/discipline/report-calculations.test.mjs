@@ -438,7 +438,6 @@ test("serializeDisciplinaryReportCsv includes UTF-8 BOM, CRLF, Council masking, 
         academicStatus: "irregular",
       },
     ],
-    availableAcademicYears: [{ academicYearStart: 2025, label: "AY 2025\u20132026", termCount: 2 }],
     cumulativeSummary: {
       office: {
         bucket: "office",

@@ -99,7 +99,6 @@ export type StudentDisciplinaryReportData = {
     universityId: string | null;
   };
   coveredTerms: ReportCoveredTerm[];
-  availableAcademicYears: ReportAcademicYearOption[];
   cumulativeSummary: StudentDisciplinarySummary;
   periodSummary: PeriodActivitySummary;
   demerits: StudentDisciplinaryReportDemeritRow[];
