@@ -100,14 +100,14 @@ export function TableFrame({
   children,
   className,
 }: {
-  filters: ReactNode;
+  filters?: ReactNode;
   pager: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <div className="flex flex-col gap-3.5 min-w-0 max-w-full overflow-hidden">
-      <div className="flex flex-wrap items-center gap-2.5 min-w-0 max-w-full">{filters}</div>
+      {filters && <div className="flex flex-wrap items-center gap-2.5 min-w-0 max-w-full">{filters}</div>}
       <div
         className={cn(
           "max-h-[28rem] w-full max-w-full overflow-x-auto overflow-y-auto rounded-xl border border-border bg-card shadow-xs clearance-scrollbar",
