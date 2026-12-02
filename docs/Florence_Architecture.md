@@ -57,7 +57,8 @@ florence/
 │   │   ├── discipline/
 │   │   ├── services/
 │   │   ├── clearance/
-│   │   └── notifications/
+│   │   ├── notifications/
+│   │   └── reports/
 │   ├── components/
 │   │   ├── ui/
 │   │   └── layout/
@@ -66,6 +67,7 @@ florence/
 │   │   ├── db/
 │   │   │   └── database.types.ts
 │   │   ├── storage/
+│   │   ├── pdf/
 │   │   └── email/
 │   └── lib/
 │       ├── validation/
@@ -140,7 +142,7 @@ Features own domain rules, queries, commands and components. Student and Council
 
 Shared UI belongs in `components/ui/`; navigation and shells belong in `components/layout/`. Pure formatting and common validation helpers belong in `lib/`. Keep feature-specific rules in their feature.
 
-Reports initially belong to the domain that owns their calculations. Share CSV/print formatting where useful; do not duplicate balance or collection calculations in a reporting layer.
+Reports initially belong to the domain that owns their calculations. Share CSV/print formatting where useful; do not duplicate balance or collection calculations in a reporting layer. The Council report (FL-046) spans finance and discipline, so `features/reports/` only loads and composes rows; its totals come from `finance/calculations.ts` and `discipline/report-calculations.ts`. Formal PDF layout shared by reports lives in `server/pdf/`.
 
 Use `import 'server-only'` in trusted modules and `'use server'` in Server Action entry files. Do not import secrets or privileged clients into browser code. Public assets must never include student records or payment evidence.
 

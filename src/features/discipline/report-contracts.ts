@@ -99,10 +99,18 @@ export type StudentDisciplinaryReportData = {
     universityId: string | null;
   };
   coveredTerms: ReportCoveredTerm[];
-  availableAcademicYears: ReportAcademicYearOption[];
   cumulativeSummary: StudentDisciplinarySummary;
   periodSummary: PeriodActivitySummary;
   demerits: StudentDisciplinaryReportDemeritRow[];
   merits: StudentDisciplinaryReportMeritRow[];
   serviceCredits: StudentDisciplinaryReportServiceCreditRow[];
+};
+
+/** Council report (FL-046) conduct counts: Council-generated demerits and Council-endorsed merits only. */
+export type CouncilDisciplineCounts = {
+  demeritsRecorded: number;
+  demeritsWaived: number;
+  officeDemeritsActive: number;
+  rleDemeritsActive: number;
+  meritsAwarded: number;
 };

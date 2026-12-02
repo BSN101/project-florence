@@ -5,6 +5,7 @@ import { formatManilaDate, formatManilaDateTime } from "../../lib/manila-date.ts
 import { calculateDisciplinarySummary, getTodayManila } from "./calculations.ts";
 import {
   buildReportFilename,
+  countCouncilDiscipline,
   deriveStudentAcademicYears,
   formatAcademicYearLabel,
   formatDemeritIssuerLabel,
@@ -437,7 +438,6 @@ test("serializeDisciplinaryReportCsv includes UTF-8 BOM, CRLF, Council masking, 
         academicStatus: "irregular",
       },
     ],
-    availableAcademicYears: [{ academicYearStart: 2025, label: "AY 2025\u20132026", termCount: 2 }],
     cumulativeSummary: {
       office: {
         bucket: "office",
@@ -570,4 +570,31 @@ test("serializeDisciplinaryReportCsv includes UTF-8 BOM, CRLF, Council masking, 
   assert.ok(emptyCsv.includes("No demerit records in this period."));
   assert.ok(emptyCsv.includes("No merit awards in this period."));
   assert.ok(emptyCsv.includes("No service duty credits in this period."));
+});
+
+test("T-058: countCouncilDiscipline splits active demerits by duty and totals across students", () => {
+  const { total, byStudent } = countCouncilDiscipline({
+    demerits: [
+      { student_id: "a", bucket: "office", waived_at: null },
+      { student_id: "a", bucket: "rle", waived_at: null },
+      { student_id: "a", bucket: "office", waived_at: "2026-10-01T00:00:00Z" },
+      { student_id: "b", bucket: "rle", waived_at: null },
+    ],
+    merits: [{ student_id: "b" }, { student_id: "c" }],
+  });
+  assert.deepEqual(total, {
+    demeritsRecorded: 4,
+    demeritsWaived: 1,
+    officeDemeritsActive: 1,
+    rleDemeritsActive: 2,
+    meritsAwarded: 2,
+  });
+  assert.deepEqual(byStudent.get("a"), {
+    demeritsRecorded: 3,
+    demeritsWaived: 1,
+    officeDemeritsActive: 1,
+    rleDemeritsActive: 1,
+    meritsAwarded: 0,
+  });
+  assert.equal(byStudent.get("c").meritsAwarded, 1);
 });

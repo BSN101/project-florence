@@ -11,6 +11,7 @@ import {
   mapPaymentHistory,
   scopeFinancialRecordsForSemester,
   priorSemesterIdsFor,
+  summarizeReportFinances,
   summarizeStudentBalances,
 } from "./calculations.ts";
 import { isAuthorizedCouncilFinancialViewer } from "./contracts.ts";
@@ -566,5 +567,76 @@ describe("Task T-033 / FL-022: Shared Financial Calculations", () => {
       assert.equal(isAuthorizedCouncilFinancialViewer(undefined), false);
       assert.equal(isAuthorizedCouncilFinancialViewer(""), false);
     });
+  });
+});
+
+describe("Task T-058 / FL-046: Council report finances", () => {
+  const other = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
+  const ob = (id, student_id, semester_id, amount, kind = "fee", waived_at = null) => ({
+    id, student_id, semester_id, kind, amount, waived_at,
+    consequence_outcome: null, description: id, waiver_reason: null,
+  });
+  const pay = (id, student_id, semester_id, amount, extra = {}) => ({
+    id, student_id, semester_id, amount, status: "verified", record_status: "current",
+    is_receipt_record: true, receipt_id: `r-${id}`, ...extra,
+  });
+  const input = (semesters) => {
+    const obligations = [
+      ob("a-fee", studentId, semesterCurrent, 100),
+      ob("a-fine", studentId, semesterCurrent, 25.5, "fine"),
+      ob("a-prior", studentId, semesterPrior, 50),
+      ob("b-waived", other, semesterCurrent, 20, "fine", "2026-09-01T00:00:00Z"),
+      ob("b-refunded", other, semesterPrior, 40),
+    ].filter((o) => semesters.includes(o.semester_id));
+    const payments = [
+      pay("p1", studentId, semesterCurrent, 100),
+      // Superseded correction: replaced by p1c, never counted twice.
+      pay("p2", studentId, semesterPrior, 50, { record_status: "superseded" }),
+      pay("p2c", studentId, semesterPrior, 50, { receipt_id: "r-p2" }),
+      pay("p3", other, semesterPrior, 40),
+    ].filter((p) => semesters.includes(p.semester_id));
+    return {
+      obligations,
+      payments,
+      paymentItems: [
+        { payment_id: "p1", obligation_id: "a-fee" },
+        { payment_id: "p2", obligation_id: "a-prior" },
+        { payment_id: "p2c", obligation_id: "a-prior" },
+        { payment_id: "p3", obligation_id: "b-refunded" },
+      ],
+      refunds: [{ receipt_id: "r-p3" }],
+    };
+  };
+
+  test("counts only the covered term, with no carryover from earlier terms", () => {
+    const { total, byStudent } = summarizeReportFinances(input([semesterCurrent]));
+    assert.equal(total.feesAmount, 100);
+    assert.equal(total.finesAmount, 45.5);
+    assert.equal(total.totalSettledAmount, 100);
+    assert.equal(total.totalWaivedAmount, 20);
+    assert.equal(total.totalOutstandingPayable, 25.5);
+    assert.equal(total.priorSemestersOverduePayable, 0);
+    assert.equal(total.totalNetReceivedAmount, 100);
+    assert.equal(byStudent.get(studentId).totalOutstandingPayable, 25.5);
+    assert.equal(byStudent.get(other).totalWaivedAmount, 20);
+  });
+
+  test("a refunded receipt reopens its obligation and counts as refunded", () => {
+    const { byStudent } = summarizeReportFinances(input([semesterPrior]));
+    const b = byStudent.get(other);
+    assert.equal(b.totalOutstandingPayable, 40);
+    assert.equal(b.totalGrossReceivedAmount, 40);
+    assert.equal(b.totalRefundedAmount, 40);
+    assert.equal(b.totalNetReceivedAmount, 0);
+    assert.equal(byStudent.get(studentId).totalGrossReceivedAmount, 50);
+  });
+
+  test("a year's totals equal the sum of its terms", () => {
+    const year = summarizeReportFinances(input([semesterCurrent, semesterPrior])).total;
+    const a = summarizeReportFinances(input([semesterCurrent])).total;
+    const b = summarizeReportFinances(input([semesterPrior])).total;
+    for (const key of Object.keys(year)) {
+      assert.equal(toCents(year[key]), toCents(a[key]) + toCents(b[key]), key);
+    }
   });
 });

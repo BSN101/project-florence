@@ -3,6 +3,7 @@ import type {
   ObligationStandingStatus,
   ObligationWithStandingDTO,
   PaymentHistoryDTO,
+  ReportFinancialTotals,
   StudentFinancialSummaryDTO,
 } from "./contracts";
 
@@ -421,6 +422,67 @@ export function summarizeStudentBalances({
       calculateStudentFinancialSummary({ obligationsWithStanding: items, targetSemesterId }),
     ])
   );
+}
+
+/**
+ * Council report totals (FL-046) per student and overall, using the shared standing and money rules.
+ * Pass only the covered terms' rows: obligations count where they were issued (no carryover), so a
+ * year's totals equal the sum of its terms. Payments share their obligations' semester (composite FK).
+ */
+export function summarizeReportFinances({
+  obligations,
+  paymentItems,
+  payments,
+  refunds,
+}: {
+  obligations: Array<ObligationDTO & { student_id: string }>;
+  paymentItems: PaymentAllocationRecord[];
+  payments: Array<PaymentStandingRecord & PaymentMoneyTotalRecord & { student_id: string }>;
+  refunds: RefundStandingRecord[];
+}): { total: ReportFinancialTotals; byStudent: Map<string, ReportFinancialTotals> } {
+  const refundedReceiptIds = new Set(refunds.map((r) => r.receipt_id));
+  const studentOf = new Map(obligations.map((o) => [o.id, o.student_id]));
+  const standing = calculateObligationsStanding({
+    obligations,
+    paymentItems,
+    payments,
+    refunds,
+    priorSemesterIds: new Set(),
+  });
+  const money = payments.map((p) => ({
+    ...p,
+    is_refunded: p.receipt_id !== null && refundedReceiptIds.has(p.receipt_id),
+  }));
+
+  const summarize = (items: ObligationWithStandingDTO[], paid: typeof money): ReportFinancialTotals => {
+    let feeCents = 0;
+    let fineCents = 0;
+    for (const item of items) {
+      if (item.kind === "fine") fineCents += toCents(item.amount);
+      else feeCents += toCents(item.amount);
+    }
+    return {
+      ...calculateStudentFinancialSummary({ obligationsWithStanding: items, payments: paid }),
+      feesAmount: fromCents(feeCents),
+      finesAmount: fromCents(fineCents),
+    };
+  };
+
+  const itemsByStudent = new Map<string, ObligationWithStandingDTO[]>();
+  for (const item of standing) {
+    const id = studentOf.get(item.id)!;
+    itemsByStudent.set(id, [...(itemsByStudent.get(id) ?? []), item]);
+  }
+  const paidByStudent = new Map<string, typeof money>();
+  for (const p of money) paidByStudent.set(p.student_id, [...(paidByStudent.get(p.student_id) ?? []), p]);
+
+  const studentIds = new Set([...itemsByStudent.keys(), ...paidByStudent.keys()]);
+  return {
+    total: summarize(standing, money),
+    byStudent: new Map(
+      [...studentIds].map((id) => [id, summarize(itemsByStudent.get(id) ?? [], paidByStudent.get(id) ?? [])])
+    ),
+  };
 }
 
 /**
