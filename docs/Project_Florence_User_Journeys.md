@@ -1177,15 +1177,15 @@ External CI merits and RLE demerits are permanently recorded with external CI an
 ### Main flow
 
 1. The student opens **Conduct** (`/student/merits-demerits-and-services`) for an enrolled semester and chooses **Disciplinary report**.
-2. The report view opens for the selected semester, keeping a **Back to conduct ledger** link that returns to the same semester context, a refresh control showing the `Asia/Manila` render time, a **Report period** switch (**Selected semester** or **Academic year**), **Download CSV**, and **Download PDF**.
-3. The student may switch between **Selected semester** (following the page's semester selector) and **Academic year** (choosing from academic years in which the student was enrolled or holds disciplinary records, grouping all covered terms of that academic year).
-4. The document header displays the student's full name, university number, scope and period label, covered terms with date ranges, enrollment year level and academic status where enrolled, the `Asia/Manila` generation time, and the notice **"Informational record only. Not an official certified document."** with no signature blocks or certification wording.
-5. **Current Cumulative Standing** displays the student's all-time Office duty balance, Clinical (RLE) duty balance, and currently available merits as of today in `Asia/Manila`, clearly labeled as cumulative across all semesters alongside active, waived, applied, and service-credit counts.
-6. **Period Activity Summary** and three full unpaginated listings (**Demerits in Period**, **Merits in Period**, and **Service Credits in Period**, including a **Term** column in Academic year view) show every record attributed to the selected period:
+2. The report view opens for the selected semester, keeping a **Back to conduct ledger** link that returns to the same semester context, a refresh control showing the `Asia/Manila` render time, a **Semester** / **Academic year** switch, **Download CSV**, and **Download PDF**, laid out like the Council report.
+3. The student may switch between **Semester** and **Academic year**. Both follow the page's semester selector: Academic year groups all covered terms of the selected semester's academic year.
+4. A plain title block displays the student's full name, university number, scope and period label, covered terms with date ranges, enrollment year level and academic status where enrolled, the `Asia/Manila` generation time, and the notice **"Informational record only. Not an official certified document."** with no signature blocks or certification wording.
+5. **Current standing** displays the student's all-time Office duty balance, Clinical (RLE) duty balance, and currently available merits as of today in `Asia/Manila`, clearly labeled as cumulative across all semesters alongside active, waived, applied, and service-credit counts.
+6. **This period** and three listings paged 25 records at a time, shown as cards on phones (**Demerits in period**, **Merits in period**, and **Service credits in period**, including the term in Academic year view) show every record attributed to the selected period:
    - **Demerits:** incident date, Office or RLE bucket, violation and description, multi-day unit label (`Unit 1 of 3`) or Council consequence unit, active or waived status with waiver reason and `Asia/Manila` waiver time, and issuer (**Council** on Council-generated entries and waivers, `External: <source>` on external clinical entries, or the issuing Faculty instructor's name).
    - **Merits:** award date, description and origin, 1-year validity date, current status (**Available**, **Applied** with target bucket and `Asia/Manila` application time, or **Expired**), and awarding instructor or external clinical source (showing the approving instructor on Council-endorsed merits).
    - **Service credits:** `Asia/Manila` issue date and time, duty bucket, active or revoked status (with revocation note and time when revoked), and supervising instructor.
-7. Choosing **Download PDF** downloads a formal A4 document (black on white, 12 pt Arial-style sans-serif) with the student details, current cumulative standing, a one-paragraph period summary, and the demerit, merit, and service-credit listings; table headers repeat across pages, rows are never split, and every page carries the informational-record notice and a page number. Choosing **Download CSV** downloads a UTF-8 spreadsheet containing the same metadata, cumulative standing, period summary, and period listings with a sanitized ASCII filename.
+7. Choosing **Download PDF** downloads a formal A4 document (black on white, 12 pt Arial-style sans-serif) with the student details, current cumulative standing, a period summary table, and the demerit, merit, and service-credit listings; table headers repeat across pages, rows are never split, and every page carries the informational-record notice and a page number. Choosing **Download CSV** downloads a UTF-8 spreadsheet containing the same metadata, cumulative standing, period summary, and period listings with a sanitized ASCII filename.
 
 ### System involvement
 
@@ -1209,4 +1209,44 @@ The student can review, download as PDF, or export as CSV a complete semester or
 - Council-generated demerits and waivers display **Council** as the actor label, Council-endorsed merits attribute the approving Faculty instructor, and external clinical entries display their external source label.
 - Downloaded PDFs are A4, keep table rows whole across page breaks, repeat table headers on continuation pages, and never return sign-in HTML on unauthenticated requests.
 - Downloaded CSV files open cleanly in spreadsheet software with UTF-8 encoding, neutralize leading formula characters, and never return sign-in HTML on unauthenticated requests.
-- Report navigation links, export actions, period switches, and academic-year selectors meet the 44 px touch-target minimum on phones and touch tablets.
+- Report navigation links, export actions and period switches meet the 44 px touch-target minimum on phones and touch tablets.
+
+## Generate Council semester and academic-year reports
+
+- **Author:** Jamir Oasis Andrade
+- **Actors:** Council Executive or Council Operations officer.
+- **Starts at:** Council workspace > Reports (`/council/reports`), for the current or selected semester.
+- **References:** FL-046, FL-022, FL-027, FL-028, FL-029, FL-034.
+
+### Main flow
+
+1. The officer opens **Reports**. The report covers the selected semester.
+2. The system shows totals for fees and fines issued in that semester: issued (fees and fines), waived, settled, under review, outstanding, and money received, refunded and net received. It also shows Council-generated demerits (active Office and RLE, waived) and Council-endorsed merits.
+3. Below the totals, the system lists every student enrolled in the semester, plus any student with in-scope records there, with the same figures per student. The officer can search by student number or name.
+4. The officer switches to **Academic year** to cover every term of the selected semester's academic year, or picks another semester in the semester filter to change the period.
+5. The officer chooses **Download PDF** (A4 landscape) or **Download CSV** for the period on screen.
+
+### System involvement
+
+- Page, CSV and PDF reads use the signed-in user's database access and require an active Council Executive or Operations role.
+- Fees and fines count in the term they were issued, with no carryover from earlier terms, so a year's totals equal the sum of its terms. Standing, refunds and corrections use the shared financial calculations, so a student's figures match the Payments ledger for the same term when they have no earlier unpaid items.
+- Only Council-source demerits and endorsement merits are counted. Faculty and External CI entries, service credits and merit applications are not read.
+
+### Outcome
+
+The officer sees, and can download, the period's financial and Council conduct totals with a per-student listing. Nothing is changed.
+
+### Important alternatives
+
+- **Representative, Faculty or Student:** The page is not available, and download links return 403.
+- **Signed out:** The page redirects to sign-in, and download links return a plain-text 401 instead of sign-in HTML.
+- **Invalid or unknown period:** An unknown `semester` shows not-found; a download with missing, duplicate or unknown period parameters returns 400.
+- **Load failure:** The page shows an error and asks the officer to refresh.
+
+### Acceptance checks
+
+- Executive and Operations see the totals, the student listing and both downloads for semester and academic-year scopes.
+- A student's outstanding amount matches the Payments ledger for the same semester when the student has no earlier unpaid items.
+- No Faculty-issued or External CI demerits or merits appear in totals, listings or exports.
+- CSV files open in spreadsheet software as UTF-8 and neutralize leading formula characters. PDFs keep rows whole, repeat table headers on continuation pages and end with a totals row.
+- Downloads never return sign-in HTML when unauthenticated.
