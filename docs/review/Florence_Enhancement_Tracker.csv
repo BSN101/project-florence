@@ -1,6 +1,6 @@
 ID,Enhancement,Severity,Batch,Area,Migration,Owner,Status,Depends on,PR #,Notes
 R-01,Make the two duplicate structure migrations no-ops so a fresh database builds,Blocker,0 Production,Database,Yes (edits applied files: approved Q1),Jamir,To do,,,Prove with a throwaway project built from the repo
-R-27,Ensure an active "Other" misconduct option exists in a fresh database,Minor,0 Production,Discipline,Yes,Jamir,To do,R-01,,Or a documented provisioning step
+R-27,"Ensure an active ""Other"" misconduct option exists in a fresh database",Minor,0 Production,Discipline,Yes,Jamir,To do,R-01,,Or a documented provisioning step
 R-62,Retire the dev-seed term exception before production,Nit,0 Production,Database,Yes,Jamir,To do,R-01,,
 R-24,Revoke default privileges from anon/authenticated and TRUNCATE on invitation_deliveries,Minor,0 Production,Database,Yes,Jamir,To do,R-01,,
 R-18,Document environments and release; untrack supabase/.temp,Major,0 Production,Docs,No,Jamir,To do,,,
