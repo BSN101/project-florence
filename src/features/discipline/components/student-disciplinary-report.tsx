@@ -5,7 +5,8 @@ import { ArrowLeft, Download, FileText } from "lucide-react";
 
 import { LinkPendingIndicator } from "@/components/layout/link-pending-indicator";
 import { RefreshButton } from "@/components/layout/refresh-button";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { DownloadButton } from "@/components/ui/download-button";
 import { Stat } from "@/components/ui/stat";
 import { formatManilaDate, formatManilaDateTime } from "@/lib/manila-date";
 import { cn } from "@/lib/utils";
@@ -99,20 +100,13 @@ export function StudentDisciplinaryReport({
 
           <div className="flex flex-wrap items-center gap-2">
             <RefreshButton renderedAt={report.generatedAt} />
-            <a
-              href={csvHref}
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-2 text-xs max-sm:min-h-11 pointer-coarse:min-h-11")}
-            >
-              <Download className="size-4" aria-hidden="true" />
-              Download CSV
-            </a>
-            <a
+            <DownloadButton href={csvHref} label="Download CSV" icon={<Download className="size-4" aria-hidden="true" />} />
+            <DownloadButton
               href={pdfHref}
-              className={cn(buttonVariants({ size: "sm" }), "gap-2 text-xs max-sm:min-h-11 pointer-coarse:min-h-11")}
-            >
-              <FileText className="size-4" aria-hidden="true" />
-              Download PDF
-            </a>
+              label="Download PDF"
+              variant="default"
+              icon={<FileText className="size-4" aria-hidden="true" />}
+            />
           </div>
         </div>
       </div>
