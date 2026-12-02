@@ -1,6 +1,8 @@
 import { z } from "zod";
 
+import type { DisciplinaryBucket } from "./contracts";
 import type {
+  CouncilDisciplineCounts,
   DisciplinaryReportScope,
   PeriodActivitySummary,
   ReportAcademicYearOption,
@@ -310,6 +312,43 @@ export function summarizePeriodActivity(input: {
     serviceCreditsActive,
     serviceCreditsRevoked,
   };
+}
+
+/**
+ * Per-student and overall Council report counts (FL-046). Callers pass only Council-source demerits
+ * and endorsement merits from the covered terms; Faculty and External CI entries never reach here.
+ */
+export function countCouncilDiscipline(input: {
+  demerits: readonly { student_id: string; bucket: DisciplinaryBucket; waived_at: string | null }[];
+  merits: readonly { student_id: string }[];
+}): { total: CouncilDisciplineCounts; byStudent: Map<string, CouncilDisciplineCounts> } {
+  const empty = (): CouncilDisciplineCounts => ({
+    demeritsRecorded: 0,
+    demeritsWaived: 0,
+    officeDemeritsActive: 0,
+    rleDemeritsActive: 0,
+    meritsAwarded: 0,
+  });
+  const total = empty();
+  const byStudent = new Map<string, CouncilDisciplineCounts>();
+  const countsFor = (id: string) => {
+    let counts = byStudent.get(id);
+    if (!counts) byStudent.set(id, (counts = empty()));
+    return [total, counts];
+  };
+
+  for (const d of input.demerits) {
+    for (const c of countsFor(d.student_id)) {
+      c.demeritsRecorded++;
+      if (d.waived_at) c.demeritsWaived++;
+      else if (d.bucket === "office") c.officeDemeritsActive++;
+      else c.rleDemeritsActive++;
+    }
+  }
+  for (const m of input.merits) {
+    for (const c of countsFor(m.student_id)) c.meritsAwarded++;
+  }
+  return { total, byStudent };
 }
 
 /** Masks Council demerit issuers as `"Council"` and prefixes External CI sources consistently. */
