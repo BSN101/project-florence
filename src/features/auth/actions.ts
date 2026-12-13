@@ -19,25 +19,28 @@ import {
   passwordRecoverySchema,
 } from "./schemas";
 
-export async function signIn(formData: FormData) {
+export type SignInState = { error?: "invalid" | "credentials" | "service"; email?: string };
+
+// Failures return the typed email (never the password) so the form can keep it.
+export async function signIn(_previous: SignInState, formData: FormData): Promise<SignInState> {
   const next = safeDestination(formData.get("next"));
-  const errorUrl = (error: string) => `/sign-in?${new URLSearchParams({ error, ...(next ? { next } : {}) })}`;
+  const email = String(formData.get("email") ?? "");
   const parsed = signInSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
   });
-  if (!parsed.success) redirect(errorUrl("invalid"));
+  if (!parsed.success) return { error: "invalid", email };
 
   const client = await createUserClient();
   const { error } = await client.auth.signInWithPassword(parsed.data);
-  if (error) redirect(errorUrl("credentials"));
+  if (error) return { error: "credentials", email };
 
   const access = await getAccessContext();
   if (access.status === "ready") {
     redirect(authorizedDestination(next, access.workspaces) ?? defaultWorkspaceDestination(access.workspaces));
   }
   if (access.status === "unavailable") redirect("/access-unavailable");
-  redirect(errorUrl("service"));
+  return { error: "service", email };
 }
 
 export async function requestReset(formData: FormData) {
