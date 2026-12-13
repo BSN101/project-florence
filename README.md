@@ -131,7 +131,7 @@ to an active profile with the relevant assignments or enrollment.
 Testing accounts need both their Auth identity and the corresponding
 Florence records. Do not commit passwords or production account data.
 
-The public landing page links to `/sign-in` and `/forgot-password`. The
+The public landing page (`/`) shows the same sign-in form as `/sign-in`. The
 request-scoped SSR client needs `NEXT_PUBLIC_SUPABASE_URL` and
 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or the existing
 `NEXT_PUBLIC_SUPABASE_ANON_KEY` fallback); never use `SUPABASE_SECRET_KEY` for

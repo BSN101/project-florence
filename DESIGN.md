@@ -33,7 +33,7 @@ A workspace with only one destination (Council Representatives: Events) shows **
 ### Margins and readable width
 
 - Side margins: 16 px compact, 24–32 px at `sm`, 40 px at `lg`. Match the iOS system margins of 16–20 pt.
-- Content is capped at `max-w-5xl` (about 1024 px). A focused single-task view (Representatives, sign-in, account) caps at `max-w-2xl`. Long text never runs wider than about 75 characters.
+- Content is capped at `max-w-5xl` (about 1024 px). A focused single-task view (Representatives, account) caps at `max-w-2xl`. The landing page and all signed-out pages use `AuthShell`: an apricot (Primary container) page with the form in a `max-w-md` card, and a large decorative "Florence" in On primary container. Long text never runs wider than about 75 characters.
 - Respect safe areas: `env(safe-area-inset-*)` on every fixed bar, and on in-flow content for landscape notches.
 - Don't nest scroll containers. One page scroll beats a fixed-height box that scrolls on its own. An internal scroll is allowed only for large tables, and only on regular widths.
 
