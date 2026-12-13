@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
 import { completePasswordRecovery } from "@/features/auth/actions";
-import { AuthShell, fieldClass } from "@/features/auth/components/auth-shell";
+import { AuthShell } from "@/features/auth/components/auth-shell";
+import { PasswordField } from "@/features/auth/components/password-field";
 import { SubmitButton } from "@/features/auth/components/submit-button";
 import { recoveryIntentCookieName, verifyRecoveryIntent } from "@/features/auth/recovery-intent";
 import { createUserClient } from "@/server/db/user-client";
@@ -30,12 +31,8 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
       {status === "error" && <p role="alert" className="mb-5 rounded-lg bg-error-surface p-3">We couldn’t update your password. Please try again.</p>}
       {recoveryIntent ? (
         <form action={completePasswordRecovery} className="flex flex-col gap-5">
-          <label className="flex flex-col gap-2 font-medium">New password
-            <input className={fieldClass} type="password" name="password" autoComplete="new-password" required minLength={12} maxLength={72} />
-          </label>
-          <label className="flex flex-col gap-2 font-medium">Confirm new password
-            <input className={fieldClass} type="password" name="confirmation" autoComplete="new-password" required minLength={12} maxLength={72} />
-          </label>
+          <PasswordField label="New password" name="password" autoComplete="new-password" required minLength={12} maxLength={72} />
+          <PasswordField label="Confirm new password" name="confirmation" autoComplete="new-password" required minLength={12} maxLength={72} />
           <SubmitButton pendingLabel="Resetting password…">Reset password</SubmitButton>
         </form>
       ) : <p className="text-muted-foreground">No valid recovery session is available. Open the latest link in your recovery email or request another one.</p>}
