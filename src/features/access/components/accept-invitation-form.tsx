@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 
-import { buttonClass, fieldClass } from "@/features/auth/components/auth-shell";
+import { buttonClass } from "@/features/auth/components/auth-shell";
+import { PasswordField } from "@/features/auth/components/password-field";
 
 import { acceptInvitation, checkInvitation, type AcceptInvitationState, type InvitationCheck } from "../invitation-actions";
 
@@ -48,12 +49,8 @@ export function AcceptInvitationForm() {
       {state.error && <p role="alert" className="rounded-lg bg-error-surface p-3">{errors[state.error]}</p>}
       <p>Hello {check.firstName}. Choose a password for <strong>{check.email}</strong>.</p>
       <input type="hidden" name="token" value={token} />
-      <label className="flex flex-col gap-2 font-medium">Password
-        <input className={fieldClass} type="password" name="password" autoComplete="new-password" required minLength={12} maxLength={72} />
-      </label>
-      <label className="flex flex-col gap-2 font-medium">Confirm password
-        <input className={fieldClass} type="password" name="confirmation" autoComplete="new-password" required minLength={12} maxLength={72} />
-      </label>
+      <PasswordField label="Password" name="password" autoComplete="new-password" required minLength={12} maxLength={72} />
+      <PasswordField label="Confirm password" name="confirmation" autoComplete="new-password" required minLength={12} maxLength={72} />
       <button className={buttonClass} type="submit" disabled={isPending}>{isPending ? "Setting up…" : "Set password"}</button>
     </form>
   );
